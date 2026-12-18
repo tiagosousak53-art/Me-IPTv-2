@@ -9,42 +9,45 @@
 <link rel="manifest" href="manifest.json">
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-  body{background:#090b10;color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+  html,body{height:100dvh;width:100%;background:#090b10;color:#fff;display:flex;flex-direction:column;overflow:hidden}
   header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:linear-gradient(90deg,#111622,#1a1220);border-bottom:1px solid #1f2636;flex-shrink:0}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;cursor:pointer}
   .brand span{color:#e50914}
   .hdr-btns{display:flex;gap:8px}
-  .btn-top{background:#1b2232;color:#fff;border:1px solid #2c364d;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer}
+  .btn-top{background:#1b2232;color:#fff;border:1px solid #2c364d;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
   #player-box{display:none;position:relative;width:100%;background:#000;aspect-ratio:16/9;flex-shrink:0;border-bottom:1px solid #222}
   #player-box.ativo{display:block}
   video{width:100%;height:100%;background:#000}
-  .p-ctrl{position:absolute;top:12px;z-index:20;background:rgba(15,18,26,0.85);color:#fff;border:1px solid rgba(255,255,255,0.2);padding:8px 12px;border-radius:8px;font-weight:700;font-size:12px;transition:opacity 0.3s}
+  .p-ctrl{position:absolute;top:12px;z-index:20;background:rgba(15,18,26,0.85);color:#fff;border:1px solid rgba(255,255,255,0.25);padding:8px 12px;border-radius:8px;font-weight:700;font-size:12px;transition:opacity 0.3s}
   #btn-fechar{left:12px}
   #btn-girar{right:12px;background:rgba(229,9,20,0.9);border:none}
   .deitado{position:fixed!important;top:0!important;left:0!important;width:100vh!important;height:100vw!important;transform:rotate(90deg) translateY(-100%);transform-origin:top left;z-index:9999!important}
-  #setup-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:5000;padding:20px;align-items:center;justify-content:center}
+  #setup-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:5000;padding:16px;align-items:center;justify-content:center}
   #setup-modal.open{display:flex}
-  .modal-card{background:#131824;border:1px solid #283248;border-radius:16px;width:100%;max-width:420px;padding:18px}
-  .tabs{display:flex;gap:6px;margin-bottom:14px}
-  .tab-btn{flex:1;padding:10px 4px;background:#0b0e14;border:1px solid #222a3a;color:#8e9ab0;border-radius:8px;font-weight:700;font-size:12px}
+  .modal-card{background:#131824;border:1px solid #283248;border-radius:16px;width:100%;max-width:440px;padding:16px;max-height:92dvh;overflow-y:auto}
+  .lang-row{display:flex;gap:8px;margin-bottom:12px;background:#0b0e14;padding:6px;border-radius:10px;border:1px solid #222a3a}
+  .lang-btn{flex:1;padding:8px;border:none;border-radius:7px;background:transparent;color:#8e9ab0;font-weight:700;font-size:12px;cursor:pointer}
+  .lang-btn.active{background:#2563eb;color:#fff}
+  .tabs{display:flex;gap:6px;margin-bottom:12px}
+  .tab-btn{flex:1;padding:9px 4px;background:#0b0e14;border:1px solid #222a3a;color:#8e9ab0;border-radius:8px;font-weight:700;font-size:12px}
   .tab-btn.active{background:#e50914;color:#fff;border-color:#e50914}
-  .panel{display:none;flex-direction:column;gap:10px}
+  .panel{display:none;flex-direction:column;gap:9px}
   .panel.active{display:flex}
-  input{width:100%;padding:11px;border-radius:10px;border:1px solid #2a3449;background:#090b10;color:#fff;font-size:14px}
-  .btn-red{background:linear-gradient(135deg,#e50914,#b20710);color:#fff;border:none;padding:12px;border-radius:10px;font-weight:700;font-size:14px;text-align:center;display:block;cursor:pointer}
-  #home-hub{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
-  .hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .hub-card{border-radius:16px;padding:22px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;cursor:pointer;border:1px solid rgba(255,255,255,0.1);box-shadow:0 8px 20px rgba(0,0,0,0.4)}
+  input{width:100%;padding:10px;border-radius:9px;border:1px solid #2a3449;background:#090b10;color:#fff;font-size:14px}
+  .btn-red{background:linear-gradient(135deg,#e50914,#b20710);color:#fff;border:none;padding:14px;border-radius:12px;font-weight:800;font-size:14px;text-align:center;display:block;cursor:pointer;flex-shrink:0}
+  #home-hub{flex:1;padding:14px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+  .hub-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px}
+  .hub-card{border-radius:18px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;cursor:pointer;border:1px solid rgba(255,255,255,0.12);box-shadow:0 8px 20px rgba(0,0,0,0.4)}
   .c-live{background:linear-gradient(135deg,#0f4c81,#1b2845)}
   .c-movie{background:linear-gradient(135deg,#8e1b24,#2b1019)}
   .c-series{background:linear-gradient(135deg,#4a1c7c,#1d1130)}
   .c-fav{background:linear-gradient(135deg,#9c6615,#2b200e)}
-  .hub-icon{font-size:32px}
-  .hub-title{font-size:16px;font-weight:800}
-  .hub-count{font-size:12px;color:rgba(255,255,255,0.75)}
+  .hub-icon{font-size:38px}
+  .hub-title{font-size:16px;font-weight:800;letter-spacing:0.4px}
+  .hub-count{font-size:12px;color:rgba(255,255,255,0.8)}
   #browse-view{display:none;flex:1;flex-direction:column;overflow:hidden}
   #browse-view.open{display:flex}
-  .sub-bar{display:flex;gap:8px;padding:10px 12px;background:#0e121b;border-bottom:1px solid #1d2433;align-items:center}
+  .sub-bar{display:flex;gap:8px;padding:8px 12px;background:#0e121b;border-bottom:1px solid #1d2433;flex-shrink:0}
   .group-bar{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;background:#090b10;border-bottom:1px solid #171c28;flex-shrink:0}
   .g-pill{padding:6px 12px;border-radius:20px;background:#151b28;border:1px solid #252f44;color:#b8c4d9;font-size:12px;white-space:nowrap}
   .g-pill.active{background:#e50914;color:#fff;border-color:#e50914;font-weight:700}
@@ -63,7 +66,7 @@
   <div class="brand" onclick="irHome()">🎬 <span>TMS</span> PLAYER</div>
   <div class="hdr-btns">
     <button class="btn-top" id="btn-inicio" style="display:none" onclick="irHome()">🏠 Início</button>
-    <button class="btn-top" onclick="abrirModal(true)">⚙️ Lista</button>
+    <button class="btn-top" id="btn-cfg" onclick="abrirModal(true)">⚙️ Config</button>
   </div>
 </header>
 <div id="player-box">
@@ -73,12 +76,12 @@
 </div>
 <div id="home-hub">
   <div class="hub-grid">
-    <div class="hub-card c-live" onclick="abrirCat('live')"><div class="hub-icon">📡</div><div class="hub-title">TV AO VIVO</div><div class="hub-count" id="cnt-live">0 canais</div></div>
-    <div class="hub-card c-movie" onclick="abrirCat('movie')"><div class="hub-icon">🍿</div><div class="hub-title">FILMES</div><div class="hub-count" id="cnt-movie">0 títulos</div></div>
-    <div class="hub-card c-series" onclick="abrirCat('series')"><div class="hub-icon">📺</div><div class="hub-title">SÉRIES</div><div class="hub-count" id="cnt-series">0 títulos</div></div>
-    <div class="hub-card c-fav" onclick="abrirCat('fav')"><div class="hub-icon">⭐</div><div class="hub-title">FAVORITOS</div><div class="hub-count" id="cnt-fav">0 salvos</div></div>
+    <div class="hub-card c-live" onclick="abrirCat('live')"><div class="hub-icon">📡</div><div class="hub-title" id="t-live">TV AO VIVO</div><div class="hub-count" id="cnt-live">0 canais</div></div>
+    <div class="hub-card c-movie" onclick="abrirCat('movie')"><div class="hub-icon">🍿</div><div class="hub-title" id="t-movie">FILMES</div><div class="hub-count" id="cnt-movie">0 títulos</div></div>
+    <div class="hub-card c-series" onclick="abrirCat('series')"><div class="hub-icon">📺</div><div class="hub-title" id="t-series">SÉRIES</div><div class="hub-count" id="cnt-series">0 títulos</div></div>
+    <div class="hub-card c-fav" onclick="abrirCat('fav')"><div class="hub-icon">⭐</div><div class="hub-title" id="t-fav">FAVORITOS</div><div class="hub-count" id="cnt-fav">0 salvos</div></div>
   </div>
-  <button class="btn-red" onclick="abrirModal(true)">+ Adicionar / Trocar Lista IPTV</button>
+  <button class="btn-red" id="btn-add-list" onclick="abrirModal(true)">+ Adicionar / Trocar Lista IPTV</button>
 </div>
 <div id="browse-view">
   <div class="sub-bar"><input type="text" id="search-box" placeholder="Buscar nesta categoria..." oninput="renderizar()"></div>
@@ -87,9 +90,13 @@
 </div>
 <div id="setup-modal">
   <div class="modal-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <strong>Configurar Lista</strong>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <strong id="m-title">Configurações e Lista</strong>
       <button class="btn-top" onclick="abrirModal(false)">✕</button>
+    </div>
+    <div class="lang-row">
+      <button id="lang-pt" class="lang-btn active" onclick="setLang('pt')">🇧🇷 Português</button>
+      <button id="lang-en" class="lang-btn" onclick="setLang('en')">🇺🇸 English</button>
     </div>
     <div class="tabs">
       <button id="tab-m3u" class="tab-btn active" onclick="aba('m3u')">Link M3U</button>
@@ -98,34 +105,66 @@
     </div>
     <div id="panel-m3u" class="panel active">
       <input type="url" id="m3u-url" placeholder="Cole o link M3U aqui">
-      <button class="btn-red" onclick="carregar()">Carregar Lista</button>
+      <button class="btn-red" id="btn-load-m3u" onclick="carregar()">Carregar Lista</button>
     </div>
     <div id="panel-xtream" class="panel">
       <input type="url" id="xt-host" placeholder="URL (ex: http://servidor.com:80)">
       <input type="text" id="xt-user" placeholder="Usuário">
       <input type="password" id="xt-pass" placeholder="Senha">
-      <button class="btn-red" onclick="xtream()">Entrar</button>
+      <button class="btn-red" id="btn-load-xt" onclick="xtream()">Entrar</button>
     </div>
     <div id="panel-file" class="panel">
-      <label class="btn-red">Escolher arquivo .m3u<input type="file" accept=".m3u,.m3u8" style="display:none" onchange="arquivo(event)"></label>
+      <label class="btn-red"><span id="lbl-file">Escolher arquivo .m3u</span><input type="file" accept=".m3u,.m3u8" style="display:none" onchange="arquivo(event)"></label>
     </div>
   </div>
 </div>
- <script>
+<script>
 var s=document.createElement('script');
 s.src='https://cdn.'+'jsdelivr.net/npm/hls.js@latest';
 document.head.appendChild(s);
 
-var pBox=document.getElementById('player-box'),vid=document.getElementById('vid'),bg=document.getElementById('btn-girar'),bf=document.getElementById('btn-fechar'),itens=[],favs=JSON.parse(localStorage.getItem('tms_favs')||'[]'),catAtual='live',grupoAtual='Todos',tm,hls;
+var pBox=document.getElementById('player-box'),vid=document.getElementById('vid'),bg=document.getElementById('btn-girar'),bf=document.getElementById('btn-fechar'),itens=[],favs=JSON.parse(localStorage.getItem('tms_favs')||'[]'),catAtual='live',grupoAtual='ALL',lang=localStorage.getItem('tms_lang')||'pt',tm,hls;
 
-window.onload=function(){atualizarContadores();var u=localStorage.getItem('m3u');if(u){document.getElementById('m3u-url').value=u;carregar();}else{abrirModal(true);}};
+var TXT={
+  pt:{inicio:'🏠 Início',cfg:'⚙️ Config',fechar:'⬇ Fechar',girar:'🔄 Girar',voltar:'✕ Voltar',live:'TV AO VIVO',movie:'FILMES',series:'SÉRIES',fav:'FAVORITOS',add:'+ Adicionar / Trocar Lista IPTV',busca:'Buscar nesta categoria...',mtitle:'Configurações e Lista',tabFile:'Arquivo',phM3u:'Cole o link M3U aqui',load:'Carregar Lista',phUser:'Usuário',phPass:'Senha',entrar:'Entrar',escFile:'Escolher arquivo .m3u',all:'Todos',cLive:'canais',cTit:'títulos',cFav:'salvos'},
+  en:{inicio:'🏠 Home',cfg:'⚙️ Settings',fechar:'⬇ Close',girar:'🔄 Rotate',voltar:'✕ Back',live:'LIVE TV',movie:'MOVIES',series:'SERIES',fav:'FAVORITES',add:'+ Add / Change IPTV Playlist',busca:'Search in this category...',mtitle:'Settings & Playlist',tabFile:'File',phM3u:'Paste M3U link here',load:'Load Playlist',phUser:'Username',phPass:'Password',entrar:'Login',escFile:'Choose .m3u file',all:'All',cLive:'channels',cTit:'titles',cFav:'saved'}
+};
+
+function setLang(l){
+  lang=l;localStorage.setItem('tms_lang',l);
+  var t=TXT[l];
+  document.getElementById('lang-pt').className='lang-btn'+(l==='pt'?' active':'');
+  document.getElementById('lang-en').className='lang-btn'+(l==='en'?' active':'');
+  document.getElementById('btn-inicio').innerText=t.inicio;
+  document.getElementById('btn-cfg').innerText=t.cfg;
+  bf.innerText=t.fechar;
+  bg.innerText=pBox.classList.contains('deitado')?t.voltar:t.girar;
+  document.getElementById('t-live').innerText=t.live;
+  document.getElementById('t-movie').innerText=t.movie;
+  document.getElementById('t-series').innerText=t.series;
+  document.getElementById('t-fav').innerText=t.fav;
+  document.getElementById('btn-add-list').innerText=t.add;
+  document.getElementById('search-box').placeholder=t.busca;
+  document.getElementById('m-title').innerText=t.mtitle;
+  document.getElementById('tab-file').innerText=t.tabFile;
+  document.getElementById('m3u-url').placeholder=t.phM3u;
+  document.getElementById('btn-load-m3u').innerText=t.load;
+  document.getElementById('xt-user').placeholder=t.phUser;
+  document.getElementById('xt-pass').placeholder=t.phPass;
+  document.getElementById('btn-load-xt').innerText=t.entrar;
+  document.getElementById('lbl-file').innerText=t.escFile;
+  atualizarContadores();
+  if(document.getElementById('browse-view').classList.contains('open')){montarGrupos();renderizar();}
+}
+
+window.onload=function(){setLang(lang);var u=localStorage.getItem('m3u');if(u){document.getElementById('m3u-url').value=u;carregar();}else{abrirModal(true);}};
 
 function mostrarCtrls(){bg.style.opacity='1';bf.style.opacity='1';clearTimeout(tm);if(pBox.classList.contains('deitado')){tm=setTimeout(function(){bg.style.opacity='0';bf.style.opacity='0';},3000);}}
 pBox.onclick=mostrarCtrls;
 
-function girar(){if(pBox.classList.contains('deitado')){pBox.classList.remove('deitado');bg.innerText='🔄 Girar';bg.style.opacity='1';bf.style.opacity='1';}else{pBox.classList.add('deitado');bg.innerText='✕ Voltar';mostrarCtrls();}}
+function girar(){var t=TXT[lang];if(pBox.classList.contains('deitado')){pBox.classList.remove('deitado');bg.innerText=t.girar;bg.style.opacity='1';bf.style.opacity='1';}else{pBox.classList.add('deitado');bg.innerText=t.voltar;mostrarCtrls();}}
 
-function fecharPlayer(){vid.pause();vid.src='';if(hls){hls.destroy();hls=null;}pBox.classList.remove('ativo','deitado');bg.innerText='🔄 Girar';}
+function fecharPlayer(){vid.pause();vid.src='';if(hls){hls.destroy();hls=null;}pBox.classList.remove('ativo','deitado');bg.innerText=TXT[lang].girar;}
 
 function abrirModal(v){document.getElementById('setup-modal').className=v?'open':'';}
 
@@ -133,23 +172,23 @@ function aba(n){['m3u','xtream','file'].forEach(function(x){document.getElementB
 
 function xtream(){var h=document.getElementById('xt-host').value.trim().replace(/\/$/,''),u=document.getElementById('xt-user').value.trim(),p=document.getElementById('xt-pass').value.trim();if(!h||!u||!p)return alert('Preencha todos os campos');document.getElementById('m3u-url').value=h+'/get.php?username='+u+'&password='+p+'&type=m3u_plus&output=ts';aba('m3u');carregar();}
 
-function carregar(){var u=document.getElementById('m3u-url').value.trim();if(!u)return;localStorage.setItem('m3u',u);abrirModal(false);fetch(u).then(function(r){return r.text();}).then(processar).catch(function(){alert('Erro ao carregar lista. Verifique se o link usa HTTPS.');});}
+function carregar(){var u=document.getElementById('m3u-url').value.trim();if(!u)return;localStorage.setItem('m3u',u);abrirModal(false);fetch(u).then(function(r){return r.text();}).then(processar).catch(function(){alert('Erro ao carregar lista.');});}
 
 function arquivo(e){var f=e.target.files[0];if(!f)return;abrirModal(false);var r=new FileReader();r.onload=function(ev){processar(ev.target.result);};r.readAsText(f);}
 
 function processar(tx){itens=[];var ls=tx.split('\n'),cur=null;for(var i=0;i<ls.length;i++){var l=ls[i].trim();if(l.indexOf('#EXTINF:')===0){var nm=l.split(',').pop().trim(),lg=(l.match(/tvg-logo="([^"]*)"/)||[])[1]||'',gp=(l.match(/group-title="([^"]*)"/)||[])[1]||'Geral',tp='live';if(/filme|movie|vod/i.test(gp))tp='movie';else if(/s[eé]rie|series/i.test(gp))tp='series';cur={n:nm,l:lg,g:gp,t:tp};}else if(l&&l[0]!=='#'&&cur){cur.u=l;itens.push(cur);cur=null;}}atualizarContadores();if(document.getElementById('browse-view').classList.contains('open'))abrirCat(catAtual);}
 
-function atualizarContadores(){document.getElementById('cnt-live').innerText=itens.filter(function(x){return x.t==='live';}).length+' canais';document.getElementById('cnt-movie').innerText=itens.filter(function(x){return x.t==='movie';}).length+' títulos';document.getElementById('cnt-series').innerText=itens.filter(function(x){return x.t==='series';}).length+' títulos';document.getElementById('cnt-fav').innerText=favs.length+' salvos';}
+function atualizarContadores(){var t=TXT[lang];document.getElementById('cnt-live').innerText=itens.filter(function(x){return x.t==='live';}).length+' '+t.cLive;document.getElementById('cnt-movie').innerText=itens.filter(function(x){return x.t==='movie';}).length+' '+t.cTit;document.getElementById('cnt-series').innerText=itens.filter(function(x){return x.t==='series';}).length+' '+t.cTit;document.getElementById('cnt-fav').innerText=favs.length+' '+t.cFav;}
 
 function irHome(){document.getElementById('browse-view').classList.remove('open');document.getElementById('home-hub').style.display='flex';document.getElementById('btn-inicio').style.display='none';}
 
-function abrirCat(c){catAtual=c;grupoAtual='Todos';document.getElementById('search-box').value='';document.getElementById('home-hub').style.display='none';document.getElementById('browse-view').classList.add('open');document.getElementById('btn-inicio').style.display='inline-block';montarGrupos();renderizar();}
+function abrirCat(c){catAtual=c;grupoAtual='ALL';document.getElementById('search-box').value='';document.getElementById('home-hub').style.display='none';document.getElementById('browse-view').classList.add('open');document.getElementById('btn-inicio').style.display='inline-block';montarGrupos();renderizar();}
 
-function montarGrupos(){var gb=document.getElementById('group-bar');gb.innerHTML='';if(catAtual==='fav')return;var gs=['Todos'];itens.filter(function(x){return x.t===catAtual;}).forEach(function(x){if(gs.indexOf(x.g)===-1)gs.push(x.g);});gs.slice(0,40).forEach(function(g){var b=document.createElement('button');b.className='g-pill'+(g===grupoAtual?' active':'');b.innerText=g;b.onclick=function(){grupoAtual=g;montarGrupos();renderizar();};gb.appendChild(b);});}
+function montarGrupos(){var gb=document.getElementById('group-bar');gb.innerHTML='';if(catAtual==='fav')return;var gs=['ALL'];itens.filter(function(x){return x.t===catAtual;}).forEach(function(x){if(gs.indexOf(x.g)===-1)gs.push(x.g);});gs.slice(0,40).forEach(function(g){var b=document.createElement('button');b.className='g-pill'+(g===grupoAtual?' active':'');b.innerText=(g==='ALL'?TXT[lang].all:g);b.onclick=function(){grupoAtual=g;montarGrupos();renderizar();};gb.appendChild(b);});}
 
 function toggleFav(u,ev){ev.stopPropagation();var idx=favs.indexOf(u);if(idx===-1)favs.push(u);else favs.splice(idx,1);localStorage.setItem('tms_favs',JSON.stringify(favs));atualizarContadores();renderizar();}
 
-function renderizar(){var area=document.getElementById('content-area'),q=document.getElementById('search-box').value.toLowerCase();area.innerHTML='';var lista=catAtual==='fav'?itens.filter(function(x){return favs.indexOf(x.u)!==-1;}):itens.filter(function(x){return x.t===catAtual&&(grupoAtual==='Todos'||x.g===grupoAtual);});lista=lista.filter(function(x){return x.n.toLowerCase().indexOf(q)!==-1;});if(catAtual==='movie'||catAtual==='series'){var grid=document.createElement('div');grid.className='poster-grid';lista.slice(0,240).forEach(function(it){var c=document.createElement('div');c.className='poster-card';c.innerHTML='<img src="'+(it.l||'')+'" onerror="this.style.opacity=0.2"><div class="poster-title">'+it.n+'</div>';c.onclick=function(){tocar(it.u);};grid.appendChild(c);});area.appendChild(grid);}else{lista.slice(0,300).forEach(function(it){var d=document.createElement('div');d.className='list-item';var isF=favs.indexOf(it.u)!==-1;d.innerHTML=(it.l?'<img src="'+it.l+'" onerror="this.style.display=\'none\'">':'')+'<div style="flex:1;overflow:hidden"><div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+it.n+'</div><div style="font-size:11px;color:#8e9ab0">'+it.g+'</div></div><button class="fav-star">'+(isF?'⭐':'☆')+'</button>';d.querySelector('.fav-star').onclick=function(e){toggleFav(it.u,e);};d.onclick=function(){tocar(it.u);};area.appendChild(d);});}}
+function renderizar(){var area=document.getElementById('content-area'),q=document.getElementById('search-box').value.toLowerCase();area.innerHTML='';var lista=catAtual==='fav'?itens.filter(function(x){return favs.indexOf(x.u)!==-1;}):itens.filter(function(x){return x.t===catAtual&&(grupoAtual==='ALL'||x.g===grupoAtual);});lista=lista.filter(function(x){return x.n.toLowerCase().indexOf(q)!==-1;});if(catAtual==='movie'||catAtual==='series'){var grid=document.createElement('div');grid.className='poster-grid';lista.slice(0,240).forEach(function(it){var c=document.createElement('div');c.className='poster-card';c.innerHTML='<img src="'+(it.l||'')+'" onerror="this.style.opacity=0.2"><div class="poster-title">'+it.n+'</div>';c.onclick=function(){tocar(it.u);};grid.appendChild(c);});area.appendChild(grid);}else{lista.slice(0,300).forEach(function(it){var d=document.createElement('div');d.className='list-item';var isF=favs.indexOf(it.u)!==-1;d.innerHTML=(it.l?'<img src="'+it.l+'" onerror="this.style.display=\'none\'">':'')+'<div style="flex:1;overflow:hidden"><div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+it.n+'</div><div style="font-size:11px;color:#8e9ab0">'+it.g+'</div></div><button class="fav-star">'+(isF?'⭐':'☆')+'</button>';d.querySelector('.fav-star').onclick=function(e){toggleFav(it.u,e);};d.onclick=function(){tocar(it.u);};area.appendChild(d);});}}
 
 function tocar(u){pBox.classList.add('ativo');if(hls){hls.destroy();hls=null;}if(window.Hls&&Hls.isSupported()&&!/\.(mp4|mkv|avi)(\?|$)/i.test(u)){hls=new Hls();hls.loadSource(u);hls.attachMedia(vid);hls.on(Hls.Events.MANIFEST_PARSED,function(){vid.play();});hls.on(Hls.Events.ERROR,function(e,d){if(d.fatal){hls.destroy();hls=null;vid.src=u;vid.play();}});}else{vid.src=u;vid.play();}}
 </script>
