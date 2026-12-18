@@ -8,12 +8,12 @@
   "theme_color": "#0f1014",
   "icons": [
     {
-      "src": "icon.png",
-      "sizes": "192x192",
+      "src": "https://github.io",
+      "sizes": "1024x1024",
       "type": "image/png"
     },
     {
-      "src": "icon.png",
+      "src": "https://github.io",
       "sizes": "512x512",
       "type": "image/png"
     }
