@@ -1,0 +1,12 @@
+{
+  "appId": "com.tms.player",
+  "appName": "TMS Player",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
