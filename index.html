@@ -72,7 +72,27 @@ input{width:100%;padding:9px 12px;border-radius:6px;border:1px solid #333;backgr
 <script>
 var box=document.getElementById('player-container'),bg=document.getElementById('btn-girar'),v=document.getElementById('video'),st=document.getElementById('status-msg'),cl=document.getElementById('channel-list'),sb=document.getElementById('search-box'),fa=document.getElementById('filter-area'),itens=[],catAtual='all';
 window.onload=function(){var s=localStorage.getItem('meu_m3u');if(s){document.getElementById('m3u-url').value=s;carregar()}};
-function girar(){if(box.className==='deitado'){box.className='';bg.innerText='🔄 Girar'}else{box.className='deitado';bg.innerText='✕ Voltar'}}
+var tm;
+function mostrarBtn(){
+  bg.style.opacity='1';
+  clearTimeout(tm);
+  if(box.className==='deitado'){
+    tm=setTimeout(function(){bg.style.opacity='0'},3000);
+  }
+}
+box.onclick=mostrarBtn;
+function girar(){
+  if(box.className==='deitado'){
+    box.className='';
+    bg.innerText='🔄 Girar';
+    bg.style.opacity='1';
+  }else{
+    box.className='deitado';
+    bg.innerText='✕ Voltar';
+    mostrarBtn();
+  }
+}
+
 function aba(n){['m3u','xtream','file'].forEach(function(x){document.getElementById('tab-'+x).className='tab-btn';document.getElementById('panel-'+x).className='panel'});document.getElementById('tab-'+n).className='tab-btn active';document.getElementById('panel-'+n).className='panel active'}
 function xtream(){var h=document.getElementById('xt-host').value.trim(),u=document.getElementById('xt-user').value.trim(),p=document.getElementById('xt-pass').value.trim();if(!h||!u||!p)return alert('Preencha tudo');if(h.endsWith('/'))h=h.slice(0,-1);document.getElementById('m3u-url').value=h+'/get.php?username='+u+'&password='+p+'&type=m3u_plus&output=m3u8';carregar()}
 function carregar(){var u=document.getElementById('m3u-url').value.trim();if(!u)return alert('Cole o link');localStorage.setItem('meu_m3u',u);st.style.display='block';st.innerText='Carregando...';fetch(u).then(function(r){return r.text()}).then(processar).catch(function(){st.innerText='Bloqueado pelo navegador. Use a aba Arquivo.'})}
