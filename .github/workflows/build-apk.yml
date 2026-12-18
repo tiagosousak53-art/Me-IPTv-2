@@ -23,10 +23,18 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Instalar dependências e gerar projeto Android
+      - name: Preparar pasta do ícone
+        run: |
+          mkdir -p assets
+          if [ -f "icon.png" ]; then cp icon.png assets/icon.png; fi
+          if [ -f "icone.png" ]; then cp icone.png assets/icon.png; fi
+
+      - name: Instalar dependências e aplicar ícone no Android
         run: |
           npm install
+          npm install @capacitor/assets --save-dev
           npx cap add android
+          npx capacitor-assets generate --android
           npx cap sync android
 
       - name: Compilar APK
