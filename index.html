@@ -10,7 +10,9 @@
 body{background:#0f1014;color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden}
 #player-container{width:100%;background:#000;position:relative;aspect-ratio:16/9;flex-shrink:0}
 video{width:100%;height:100%;object-fit:contain;background:#000}
-#status-msg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.85);padding:10px 14px;border-radius:8px;font-size:13px;text-align:center;pointer-events:none;width:88%}
+#status-msg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.85);padding:10px 14px;border-radius:8px;font-size:13px;text-align:center;pointer-events:none;width:88%;z-index:5}
+#btn-girar{position:absolute;top:10px;right:10px;z-index:9999;background:rgba(229,9,20,.9);color:#fff;border:none;padding:7px 12px;border-radius:6px;font-size:12px;font-weight:700}
+#player-container.deitado{position:fixed;top:50%;left:50%;width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(90deg);z-index:9998;aspect-ratio:auto}
 #controls{padding:10px 12px;background:#181a20;border-bottom:1px solid #2a2d37;flex-shrink:0}
 .tabs,.cat-tabs{display:flex;gap:6px;margin-bottom:8px}
 .tab-btn,.cat-btn{flex:1;padding:8px 4px;border:none;border-radius:6px;background:#262932;color:#aaa;font-weight:600;font-size:12px}
@@ -30,50 +32,50 @@ input{width:100%;padding:9px 12px;border-radius:6px;border:1px solid #333;backgr
 <body>
 <div id="player-container">
   <video id="video" controls playsinline></video>
+  <button id="btn-girar" onclick="girar()">🔄 Girar</button>
   <div id="status-msg">Adicione sua lista M3U, Xtream ou Arquivo</div>
 </div>
 <div id="controls">
   <div class="tabs">
-    <button id="tab-m3u" class="tab-btn active" onclick="sw('m3u')">Link M3U</button>
-    <button id="tab-xtream" class="tab-btn" onclick="sw('xtream')">Xtream</button>
-    <button id="tab-file" class="tab-btn" onclick="sw('file')">Arquivo</button>
+    <button id="tab-m3u" class="tab-btn active" onclick="aba('m3u')">Link M3U</button>
+    <button id="tab-xtream" class="tab-btn" onclick="aba('xtream')">Xtream</button>
+    <button id="tab-file" class="tab-btn" onclick="aba('file')">Arquivo</button>
   </div>
   <div id="panel-m3u" class="panel active">
     <input type="url" id="m3u-url" placeholder="Cole seu link M3U aqui">
-    <button class="btn-load" onclick="loadM3U()">Carregar Lista M3U</button>
+    <button class="btn-load" onclick="carregar()">Carregar Lista M3U</button>
   </div>
   <div id="panel-xtream" class="panel">
     <input type="url" id="xt-host" placeholder="URL do Servidor">
     <input type="text" id="xt-user" placeholder="Usuário">
     <input type="password" id="xt-pass" placeholder="Senha">
-    <button class="btn-load" onclick="loadXt()">Entrar com Xtream</button>
+    <button class="btn-load" onclick="xtream()">Entrar com Xtream</button>
   </div>
   <div id="panel-file" class="panel">
-    <label class="btn-file">Escolher arquivo .m3u<input type="file" accept=".m3u,.m3u8,.txt" style="display:none" onchange="loadFile(event)"></label>
+    <label class="btn-file">Escolher arquivo .m3u<input type="file" accept=".m3u,.m3u8,.txt" style="display:none" onchange="arquivo(event)"></label>
   </div>
   <div id="filter-area">
     <div class="cat-tabs">
-      <button id="cat-all" class="cat-btn active" onclick="setCat('all')">Todos</button>
-      <button id="cat-live" class="cat-btn" onclick="setCat('live')">TV ao Vivo</button>
-      <button id="cat-movie" class="cat-btn" onclick="setCat('movie')">Filmes</button>
-      <button id="cat-series" class="cat-btn" onclick="setCat('series')">Séries</button>
+      <button id="cat-all" class="cat-btn active" onclick="cat('all')">Todos</button>
+      <button id="cat-live" class="cat-btn" onclick="cat('live')">TV ao Vivo</button>
+      <button id="cat-movie" class="cat-btn" onclick="cat('movie')">Filmes</button>
+      <button id="cat-series" class="cat-btn" onclick="cat('series')">Séries</button>
     </div>
-    <input type="text" id="search-box" placeholder="Buscar canal, filme ou série..." oninput="filter()">
+    <input type="text" id="search-box" placeholder="Buscar canal, filme ou série..." oninput="filtrar()">
   </div>
 </div>
 <div id="channel-list"></div>
 <script>
-const v=document.getElementById('video'),st=document.getElementById('status-msg'),cl=document.getElementById('channel-list'),sb=document.getElementById('search-box'),fa=document.getElementById('filter-area');
-let all=[],cat='all';
-window.onload=()=>{const s=localStorage.getItem('iptv_m3u');if(s)document.getElementById('m3u-url').value=s};
-function sw(t){['m3u','xtream','file'].forEach(x=>{document.getElementById('tab-'+x).classList.remove('active');document.getElementById('panel-'+x).classList.remove('active')});document.getElementById('tab-'+t).classList.add('active');document.getElementById('panel-'+t).classList.add('active')}
-function loadXt(){let h=document.getElementById('xt-host').value.trim().replace(/\/$/,''),u=document.getElementById('xt-user').value.trim(),p=document.getElementById('xt-pass').value.trim();if(!h||!u||!p)return alert('Preencha tudo');document.getElementById('m3u-url').value=h+'/get.php?username='+encodeURIComponent(u)+'&password='+encodeURIComponent(p)+'&type=m3u_plus&output=m3u8';loadM3U()}
-async function loadM3U(){const u=document.getElementById('m3u-url').value.trim();if(!u)return alert('Cole o link');st.style.display='block';st.innerText='Carregando...';localStorage.setItem('iptv_m3u',u);try{const r=await fetch(u);if(!r.ok)throw 1;const tx=await r.text();if(tx.includes('#EXTINF')||tx.includes('#EXTM3U')){parse(tx);return}}catch(e){}st.innerText='Bloqueado pelo navegador. Baixe o arquivo .m3u e abra na aba Arquivo.'}
-function loadFile(e){const f=e.target.files[0];if(!f)return;st.style.display='block';st.innerText='Lendo...';const r=new FileReader();r.onload=ev=>parse(ev.target.result);r.readAsText(f)}
-function parse(d){all=[];let c={};for(let l of d.split('\n')){l=l.trim();if(l.startsWith('#EXTINF:')){const lg=l.match(/tvg-logo="([^"]*)"/),gp=l.match(/group-title="([^"]*)"/),pt=l.split(',');c={n:pt[pt.length-1].trim()||'Canal',l:lg?lg[1]:'',g:gp?gp[1]:''}}else if(l.startsWith('http')){c.u=l;const tx=(c.g+' '+c.n).toLowerCase();c.t=(l.includes('/series/')||tx.includes('série')||tx.includes('serie')||/s\d+e\d+/i.test(c.n))?'series':(l.includes('/movie/')||tx.includes('filme')||tx.includes('vod')||/\.(mp4|mkv|avi)$/i.test(l))?'movie':'live';all.push(c);c={}}}if(!all.length){st.innerText='Lista vazia';return}st.innerText=all.length+' itens!';fa.style.display='flex';setCat('all')}
-function setCat(c){cat=c;['all','live','movie','series'].forEach(x=>document.getElementById('cat-'+x).classList.remove('active'));document.getElementById('cat-'+c).classList.add('active');filter()}
-function filter(){const q=sb.value.toLowerCase();render(all.filter(x=>(cat==='all'||x.t===cat)&&x.n.toLowerCase().includes(q)).slice(0,200))}
-function render(ls){cl.innerHTML='';ls.forEach(x=>{const d=document.createElement('div');d.className='channel-item';if(x.l){const i=document.createElement('img');i.className='channel-logo';i.src=x.l;i.onerror=()=>i.style.display='none';d.appendChild(i)}const s=document.createElement('div');s.className='channel-name';s.textContent=x.n;d.appendChild(s);d.onclick=()=>{st.style.display='block';st.innerText='Abrindo: '+x.n;v.src=x.u;v.play().then(()=>st.style.display='none').catch(()=>st.innerText='Toque no Play acima')};cl.appendChild(d)})}
+var box=document.getElementById('player-container'),bg=document.getElementById('btn-girar'),v=document.getElementById('video'),st=document.getElementById('status-msg'),cl=document.getElementById('channel-list'),sb=document.getElementById('search-box'),fa=document.getElementById('filter-area'),itens=[],catAtual='all';
+function girar(){if(box.className==='deitado'){box.className='';bg.innerText='🔄 Girar'}else{box.className='deitado';bg.innerText='✕ Voltar'}}
+function aba(n){['m3u','xtream','file'].forEach(function(x){document.getElementById('tab-'+x).className='tab-btn';document.getElementById('panel-'+x).className='panel'});document.getElementById('tab-'+n).className='tab-btn active';document.getElementById('panel-'+n).className='panel active'}
+function xtream(){var h=document.getElementById('xt-host').value.trim(),u=document.getElementById('xt-user').value.trim(),p=document.getElementById('xt-pass').value.trim();if(!h||!u||!p)return alert('Preencha tudo');if(h.endsWith('/'))h=h.slice(0,-1);document.getElementById('m3u-url').value=h+'/get.php?username='+u+'&password='+p+'&type=m3u_plus&output=m3u8';carregar()}
+function carregar(){var u=document.getElementById('m3u-url').value.trim();if(!u)return alert('Cole o link');st.style.display='block';st.innerText='Carregando...';fetch(u).then(function(r){return r.text()}).then(processar).catch(function(){st.innerText='Bloqueado pelo navegador. Use a aba Arquivo.'})}
+function arquivo(e){var f=e.target.files[0];if(!f)return;st.style.display='block';st.innerText='Lendo...';var r=new FileReader();r.onload=function(ev){processar(ev.target.result)};r.readAsText(f)}
+function processar(tx){itens=[];var ls=tx.split('\n'),a={};for(var i=0;i<ls.length;i++){var l=ls[i].trim();if(l.indexOf('#EXTINF:')===0){var p=l.split(','),lg=l.match(/tvg-logo="([^"]*)"/),gp=l.match(/group-title="([^"]*)"/);a={n:p[p.length-1].trim()||'Canal',l:lg?lg[1]:'',g:gp?gp[1]:''}}else if(l.indexOf('http')===0){a.u=l;var t=(a.g+' '+a.n).toLowerCase();a.t=(l.indexOf('/series/')>-1||t.indexOf('serie')>-1||t.indexOf('série')>-1)?'series':(l.indexOf('/movie/')>-1||t.indexOf('filme')>-1||t.indexOf('vod')>-1)?'movie':'live';itens.push(a);a={}}}if(!itens.length){st.innerText='Lista vazia';return}st.innerText=itens.length+' itens!';fa.style.display='flex';cat('all')}
+function cat(c){catAtual=c;['all','live','movie','series'].forEach(function(x){document.getElementById('cat-'+x).className='cat-btn'});document.getElementById('cat-'+c).className='cat-btn active';filtrar()}
+function filtrar(){var q=sb.value.toLowerCase(),r=[];for(var i=0;i<itens.length;i++){var x=itens[i];if((catAtual==='all'||x.t===catAtual)&&x.n.toLowerCase().indexOf(q)>-1){r.push(x);if(r.length>=200)break}}desenhar(r)}
+function desenhar(ls){cl.innerHTML='';for(var i=0;i<ls.length;i++){(function(it){var d=document.createElement('div');d.className='channel-item';if(it.l){var img=document.createElement('img');img.className='channel-logo';img.src=it.l;img.onerror=function(){img.style.display='none'};d.appendChild(img)}var s=document.createElement('div');s.className='channel-name';s.textContent=it.n;d.appendChild(s);d.onclick=function(){st.style.display='block';st.innerText='Abrindo: '+it.n;v.src=it.u;v.play().then(function(){st.style.display='none'}).catch(function(){st.innerText='Toque no Play acima'})};cl.appendChild(d)})(ls[i])}}
 </script>
 </body>
 </html>
