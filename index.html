@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>StreamPro IPTV</title>
+  <title>YouStream IPTV</title>
   <script src="https://jsdelivr.net"></script>
   <style>
     :root {
@@ -16,7 +16,7 @@
     .top-bar { display: flex; justify-content: space-between; align-items: center; }
     .logo { font-size: 20px; font-weight: 900; color: var(--primary); }
     .logo span { color: #fff; }
-    .btn-upload { background: var(--primary); color: #000; border: none; padding: 7px 14px; border-radius: 20px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .btn-connect { background: var(--primary); color: #000; border: none; padding: 7px 14px; border-radius: 20px; font-size: 12px; font-weight: 800; cursor: pointer; }
     .search-bar { display: flex; gap: 8px; }
     .search-bar input, .search-bar select { background: var(--surface); border: 1px solid #2a2e3b; color: #fff; padding: 9px 12px; border-radius: 8px; font-size: 14px; outline: none; }
     .search-bar input { flex: 2; }
@@ -30,7 +30,7 @@
     .h-card { min-width: 120px; max-width: 120px; cursor: pointer; }
     .h-card img { width: 120px; height: 180px; object-fit: cover; border-radius: 8px; background: var(--surface); display: block; }
     .h-card-title { font-size: 12px; font-weight: 600; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-       .poster-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .poster-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .poster-card { cursor: pointer; position: relative; }
     .poster-card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: 8px; background: var(--surface); display: block; }
     .poster-title { font-size: 12px; font-weight: 600; margin-top: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -79,16 +79,22 @@
     .nav-item.active { color: var(--primary); }
     .load-more-btn { width: 100%; padding: 12px; margin-top: 15px; background: var(--surface-light); color: #fff; border: 1px solid #333; border-radius: 8px; font-weight: bold; cursor: pointer; }
     .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); font-size: 14px; }
+    .login-box { position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 250; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .login-box.open { display: flex; }
+    .login-card { background: var(--surface); border: 1px solid #2c3140; border-radius: 14px; width: 100%; max-width: 400px; padding: 20px; }
+    .login-tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+    .l-tab { flex: 1; padding: 8px 4px; background: var(--surface-light); color: var(--text-muted); border: none; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .l-tab.active { background: var(--primary); color: #000; }
+    .l-panel { display: none; flex-direction: column; gap: 10px; }
+    .l-panel.active { display: flex; }
+    .l-input { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #333; background: #0f1117; color: #fff; font-size: 14px; }
   </style>
 </head>
 <body>
   <header>
     <div class="top-bar">
-      <div class="logo">STREAM<span>PRO</span></div>
-      <label class="btn-upload">
-        + Lista .M3U
-        <input type="file" id="fileInput" accept=".m3u,.m3u8,text/plain" style="display:none;" />
-      </label>
+      <div class="logo">YOU<span>STREAM</span></div>
+      <button class="btn-connect" onclick="abrirLogin()">+ Conectar Lista</button>
     </div>
     <div class="search-bar">
       <input type="text" id="searchInput" placeholder="Buscar filme, série ou canal..." oninput="atualizarBusca()" />
@@ -100,7 +106,7 @@
 
   <main id="view-home" class="view active">
     <div id="home-empty" class="empty-state">
-      Toque em <b>+ Lista .M3U</b> no topo direito para organizar seus filmes, séries e canais.
+      Toque em <b>+ Conectar Lista</b> no topo direito para entrar com Xtream, Arquivo M3U ou Usuário e Senha.
     </div>
     <div id="home-content" style="display:none;">
       <div id="sec-continue" style="display:none;">
@@ -119,20 +125,53 @@
   <main id="view-tv" class="view">
     <div class="section-title">TV ao Vivo (<span id="count-tv">0</span>)</div>
     <div class="tv-grid" id="grid-tv"></div>
-    <button class="load-more-btn" id="more-tv" onclick="carregarMais('tv')">Carregar mais canais</button>
+    <button class="load-more-btn" id="more-tv" style="display:none;" onclick="carregarMais('tv')">Carregar mais canais</button>
   </main>
 
   <main id="view-movies" class="view">
     <div class="section-title">Filmes (<span id="count-movies">0</span>)</div>
     <div class="poster-grid" id="grid-movies"></div>
-    <button class="load-more-btn" id="more-movies" onclick="carregarMais('movies')">Carregar mais filmes</button>
+    <button class="load-more-btn" id="more-movies" style="display:none;" onclick="carregarMais('movies')">Carregar mais filmes</button>
   </main>
 
   <main id="view-series" class="view">
     <div class="section-title">Séries (<span id="count-series">0</span>)</div>
     <div class="poster-grid" id="grid-series"></div>
-    <button class="load-more-btn" id="more-series" onclick="carregarMais('series')">Carregar mais séries</button>
+    <button class="load-more-btn" id="more-series" style="display:none;" onclick="carregarMais('series')">Carregar mais séries</button>
   </main>
+
+  <div class="login-box" id="loginModal">
+    <div class="login-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3>Conectar Catálogo</h3>
+        <button class="p-btn" onclick="fecharLogin()">✕</button>
+      </div>
+      <div class="login-tabs">
+        <button class="l-tab active" onclick="mudarAbaLogin(1, this)">Xtream API</button>
+        <button class="l-tab" onclick="mudarAbaLogin(2, this)">Arquivo M3U</button>
+        <button class="l-tab" onclick="mudarAbaLogin(3, this)">Usuário/Senha</button>
+      </div>
+
+      <div class="l-panel active" id="lpanel-1">
+        <input type="text" class="l-input" id="xtUrl" placeholder="URL do Servidor (ex: http://servidor.com:80)" />
+        <input type="text" class="l-input" id="xtUser" placeholder="Usuário" />
+        <input type="password" class="l-input" id="xtPass" placeholder="Senha" />
+        <button class="btn-play-main" onclick="conectarXtream()">Entrar com Xtream</button>
+      </div>
+
+      <div class="l-panel" id="lpanel-2">
+        <p style="font-size:13px;color:var(--text-muted);">Selecione um arquivo <b>.m3u</b> ou <b>.m3u8</b> salvo no seu aparelho:</p>
+        <input type="file" id="fileInput" accept=".m3u,.m3u8,text/plain" class="l-input" />
+      </div>
+
+      <div class="l-panel" id="lpanel-3">
+        <input type="text" class="l-input" id="directUser" placeholder="Digite seu Usuário" />
+        <input type="password" class="l-input" id="directPass" placeholder="Digite sua Senha" />
+        <button class="btn-play-main" onclick="conectarDireto()">Acessar Conta</button>
+      </div>
+      <div id="loginStatus" style="font-size:12px;color:var(--primary);margin-top:10px;text-align:center;"></div>
+    </div>
+  </div>
 
   <div class="modal" id="detailsModal">
     <div class="modal-hero">
@@ -188,7 +227,8 @@
     <div class="nav-item" onclick="mudarAba('series', this)"><span>🍿</span><span>Séries</span></div>
   </nav>
   <script>
-    const FALLBACK_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='200' height='300'><rect width='200' height='300' fill='%231f222c'/><text x='50%' y='50%' fill='%23666' font-family='sans-serif' font-size='14' text-anchor='middle'>Sem Capa</text></svg>";
+    const FALLBACK_IMG = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+    const SERVIDOR_PADRAO = "http://dnsflow.info";
 
     let db = { tv: [], movies: [], series: {} };
     let filtrados = { tv: [], movies: [], series: [] };
@@ -197,12 +237,67 @@
     let hls = null;
     let sessaoAtual = { tipo: '', lista: [], index: 0, serieNome: '', temp: 1 };
 
+    function abrirLogin() { document.getElementById('loginModal').classList.add('open'); }
+    function fecharLogin() { document.getElementById('loginModal').classList.remove('open'); }
+
+    function mudarAbaLogin(num, btn) {
+      document.querySelectorAll('.l-tab').forEach(function(t) { t.classList.remove('active'); });
+      document.querySelectorAll('.l-panel').forEach(function(p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById('lpanel-' + num).classList.add('active');
+      document.getElementById('loginStatus').innerText = '';
+    }
+
+    function conectarXtream() {
+      var url = document.getElementById('xtUrl').value.trim().replace(/\/$/, '');
+      var user = document.getElementById('xtUser').value.trim();
+      var pass = document.getElementById('xtPass').value.trim();
+      if (!url || !user || !pass) {
+        document.getElementById('loginStatus').innerText = 'Preencha URL, Usuário e Senha.';
+        return;
+      }
+      baixarListaXtream(url, user, pass);
+    }
+
+    function conectarDireto() {
+      var user = document.getElementById('directUser').value.trim();
+      var pass = document.getElementById('directPass').value.trim();
+      if (!user || !pass) {
+        document.getElementById('loginStatus').innerText = 'Digite seu usuário e senha.';
+        return;
+      }
+      baixarListaXtream(SERVIDOR_PADRAO, user, pass);
+    }
+
+    function baixarListaXtream(url, user, pass) {
+      var st = document.getElementById('loginStatus');
+      st.innerText = 'Conectando ao servidor e baixando catálogo...';
+      var m3uUrl = url + '/get.php?username=' + encodeURIComponent(user) + '&password=' + encodeURIComponent(pass) + '&type=m3u_plus&output=ts';
+
+      fetch(m3uUrl)
+        .then(function(res) {
+          if (!res.ok) throw new Error('Falha na resposta');
+          return res.text();
+        })
+        .then(function(texto) {
+          if (!texto.includes('#EXTM3U')) throw new Error('Usuário ou senha inválidos');
+          fecharLogin();
+          processarM3U(texto);
+        })
+        .catch(function(err) {
+          st.innerText = 'Não foi possível conectar direto (bloqueio HTTP/CORS). Baixe o arquivo .m3u e use a aba Arquivo M3U.';
+        });
+    }
+
     document.getElementById('fileInput').addEventListener('change', function(e) {
-      const file = e.target.files[0];
+      var file = e.target.files[0];
       if (!file) return;
-      document.getElementById('home-empty').innerText = 'Organizando filmes, séries e temporadas...';
-      const reader = new FileReader();
-      reader.onload = function(ev) { processarM3U(ev.target.result); };
+      document.getElementById('loginStatus').innerText = 'Lendo arquivo...';
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        fecharLogin();
+        processarM3U(ev.target.result);
+      };
       reader.readAsText(file);
     });
 
@@ -212,34 +307,34 @@
 
     function processarM3U(texto) {
       db = { tv: [], movies: [], series: {} };
-      const categorias = new Set();
-      const linhas = texto.split(/\r?\n/);
-      let item = null;
-      const regexSerie = /^(.*?)(?:[\s\-\.\|]+)(?:S(\d{1,2})|T(\d{1,2})|(\d{1,2}))[\s\-\.]*(?:E|EP|X)(\d{1,3})/i;
+      var categorias = new Set();
+      var linhas = texto.split(/\r?\n/);
+      var item = null;
+      var regexSerie = /^(.*?)(?:[\s\-\.\|]+)(?:S(\d{1,2})|T(\d{1,2})|(\d{1,2}))[\s\-\.]*(?:E|EP|X)(\d{1,3})/i;
 
-      for (let i = 0; i < linhas.length; i++) {
-        const l = linhas[i].trim();
+      for (var i = 0; i < linhas.length; i++) {
+        var l = linhas[i].trim();
         if (!l) continue;
 
         if (l.startsWith('#EXTINF:')) {
-          const nome = l.substring(l.lastIndexOf(',') + 1).trim() || 'Sem Título';
-          const logoMatch = l.match(/tvg-logo="([^"]*)"/i);
-          const catMatch = l.match(/group-title="([^"]*)"/i);
-          const logo = logoMatch ? logoMatch[1] : '';
-          const cat = (catMatch && catMatch[1]) ? catMatch[1].trim() : 'Geral';
+          var nome = l.substring(l.lastIndexOf(',') + 1).trim() || 'Sem Título';
+          var logoMatch = l.match(/tvg-logo="([^"]*)"/i);
+          var catMatch = l.match(/group-title="([^"]*)"/i);
+          var logo = logoMatch ? logoMatch[1] : '';
+          var cat = (catMatch && catMatch[1]) ? catMatch[1].trim() : 'Geral';
           item = { nome: nome, logo: logo, cat: cat, url: '' };
         } else if (!l.startsWith('#') && item) {
           item.url = l;
           if (ehAdulto(item.nome) || ehAdulto(item.cat)) { item = null; continue; }
           categorias.add(item.cat);
 
-          const matchSerie = item.nome.match(regexSerie);
-          const ehVod = /\.(mp4|mkv|avi|mov)$/i.test(item.url) || /filme|movie|vod|cinema|lançamento/i.test(item.cat);
+          var matchSerie = item.nome.match(regexSerie);
+          var ehVod = /\.(mp4|mkv|avi|mov)$/i.test(item.url) || /filme|movie|vod|cinema|lançamento/i.test(item.cat);
 
           if (matchSerie) {
-            const nomeSerie = matchSerie[1].replace(/[\-\:\|]+$/, '').trim();
-            const numTemp = parseInt(matchSerie[2] || matchSerie[3] || matchSerie[4] || '1', 10);
-            const numEp = parseInt(matchSerie[5], 10);
+            var nomeSerie = matchSerie[1].replace(/[\-\:\|]+$/, '').trim();
+            var numTemp = parseInt(matchSerie[2] || matchSerie[3] || matchSerie[4] || '1', 10);
+            var numEp = parseInt(matchSerie[5], 10);
 
             if (!db.series[nomeSerie]) {
               db.series[nomeSerie] = { title: nomeSerie, logo: item.logo, cat: item.cat, seasons: {} };
@@ -265,10 +360,10 @@
         });
       });
 
-      const sel = document.getElementById('catFilter');
+      var sel = document.getElementById('catFilter');
       sel.innerHTML = '<option value="ALL">Todas Categorias</option>';
       Array.from(categorias).sort().forEach(function(c) {
-        const opt = document.createElement('option');
+        var opt = document.createElement('option');
         opt.value = c; opt.innerText = c;
         sel.appendChild(opt);
       });
@@ -278,31 +373,32 @@
       atualizarBusca();
       montarHome();
     }
+
     function montarHome() {
       renderizarHistorico();
-      const seriesArr = Object.values(db.series);
+      var seriesArr = Object.values(db.series);
       preencherFileira('row-series', seriesArr.slice(0, 15), function(s) { abrirDetalhesSerie(s); });
       preencherFileira('row-movies', db.movies.slice(0, 15), function(m) { abrirDetalhesFilme(m); });
       preencherFileira('row-tv', db.tv.slice(0, 15), function(c, idx) { iniciarReproducao('tv', db.tv, idx); });
     }
 
     function preencherFileira(elementId, lista, onClickFn) {
-      const el = document.getElementById(elementId);
+      var el = document.getElementById(elementId);
       el.innerHTML = '';
       lista.forEach(function(item, idx) {
-        const titulo = item.title || item.nome;
-        const card = document.createElement('div');
+        var titulo = item.title || item.nome;
+        var card = document.createElement('div');
         card.className = 'h-card';
         card.onclick = function() { onClickFn(item, idx); };
-        card.innerHTML = '<img src="' + (item.logo || FALLBACK_IMG) + '" loading="lazy" onerror="this.src=\'' + FALLBACK_IMG + '\'">' +
+        card.innerHTML = '<img src="' + (item.logo || FALLBACK_IMG) + '" loading="lazy" onerror="this.src=FALLBACK_IMG">' +
           '<div class="h-card-title">' + titulo + '</div>';
         el.appendChild(card);
       });
     }
 
     function atualizarBusca() {
-      const q = document.getElementById('searchInput').value.toLowerCase();
-      const cat = document.getElementById('catFilter').value;
+      var q = document.getElementById('searchInput').value.toLowerCase();
+      var cat = document.getElementById('catFilter').value;
 
       filtrados.tv = db.tv.filter(function(i) { return (cat === 'ALL' || i.cat === cat) && i.nome.toLowerCase().includes(q); });
       filtrados.movies = db.movies.filter(function(i) { return (cat === 'ALL' || i.cat === cat) && i.nome.toLowerCase().includes(q); });
@@ -320,30 +416,30 @@
     }
 
     function carregarMais(tipo) {
-      const grid = document.getElementById('grid-' + tipo);
-      const lista = filtrados[tipo];
-      const inicio = paginacao[tipo];
-      const fim = Math.min(inicio + POR_PAGINA, lista.length);
+      var grid = document.getElementById('grid-' + tipo);
+      var lista = filtrados[tipo];
+      var inicio = paginacao[tipo];
+      var fim = Math.min(inicio + POR_PAGINA, lista.length);
 
-      for (let i = inicio; i < fim; i++) {
-        const item = lista[i];
-        const card = document.createElement('div');
+      for (var i = inicio; i < fim; i++) {
+        var item = lista[i];
+        var card = document.createElement('div');
         if (tipo === 'tv') {
           card.className = 'tv-card';
           card.onclick = function() { iniciarReproducao('tv', lista, i); };
-          card.innerHTML = '<img src="' + (item.logo || FALLBACK_IMG) + '" loading="lazy" onerror="this.src=\'' + FALLBACK_IMG + '\'">' +
+          card.innerHTML = '<img src="' + (item.logo || FALLBACK_IMG) + '" loading="lazy" onerror="this.src=FALLBACK_IMG">' +
             '<div class="tv-info"><div class="tv-name">' + item.nome + '</div><div class="tv-cat">' + item.cat + '</div></div>';
         } else if (tipo === 'movies') {
           card.className = 'poster-card';
           card.onclick = function() { abrirDetalhesFilme(item); };
-          card.innerHTML = '<img src="' + (item.logo || FALLBACK_IMG) + '" loading="lazy" onerror="this.src=\'' + FALLBACK_IMG + '\'">' +
+          card.innerHTML = '<img src="' + (item.logo || FALLBACK_IMG) + '" loading="lazy" onerror="this.src=FALLBACK_IMG">' +
             '<div class="poster-title">' + item.nome + '</div>';
         } else if (tipo === 'series') {
-          const totalTemps = Object.keys(item.seasons).length;
+          var totalTemps = Object.keys(item.seasons).length;
           card.className = 'poster-card';
           card.onclick = function() { abrirDetalhesSerie(item); };
           card.innerHTML = '<span class="badge-ep">' + totalTemps + ' Temp</span>' +
-            '<img src="' + (item.logo || FALLBACK_IMG) + '" loading="lazy" onerror="this.src=\'' + FALLBACK_IMG + '\'">' +
+            '<img src="' + (item.logo || FALLBACK_IMG) + '" loading="lazy" onerror="this.src=FALLBACK_IMG">' +
             '<div class="poster-title">' + item.title + '</div>';
         }
         grid.appendChild(card);
@@ -365,17 +461,17 @@
 
     function abrirDetalhesSerie(serie) {
       document.getElementById('detTitle').innerText = serie.title;
-      const temps = Object.keys(serie.seasons).sort(function(a, b) { return a - b; });
+      var temps = Object.keys(serie.seasons).sort(function(a, b) { return a - b; });
       document.getElementById('detTags').innerText = 'Série • ' + temps.length + ' Temporada(s) • ' + serie.cat;
       document.getElementById('detPoster').src = serie.logo || FALLBACK_IMG;
       document.getElementById('detBackdrop').src = serie.logo || FALLBACK_IMG;
       document.getElementById('detMovieActions').style.display = 'none';
       document.getElementById('detSeriesArea').style.display = 'block';
 
-      const seasonBar = document.getElementById('seasonBar');
+      var seasonBar = document.getElementById('seasonBar');
       seasonBar.innerHTML = '';
       temps.forEach(function(t, idx) {
-        const pill = document.createElement('button');
+        var pill = document.createElement('button');
         pill.className = 'season-pill' + (idx === 0 ? ' active' : '');
         pill.innerText = 'Temporada ' + t;
         pill.onclick = function() {
@@ -390,14 +486,14 @@
     }
 
     function renderizarEpisodios(serie, numTemp) {
-      const list = document.getElementById('episodeList');
+      var list = document.getElementById('episodeList');
       list.innerHTML = '';
-      const eps = serie.seasons[numTemp] || [];
+      var eps = serie.seasons[numTemp] || [];
       eps.forEach(function(ep, idx) {
-        const div = document.createElement('div');
+        var div = document.createElement('div');
         div.className = 'ep-item';
         div.onclick = function() { iniciarReproducao('series', eps, idx, serie.title, numTemp); };
-        div.innerHTML = '<img class="ep-thumb" src="' + (ep.logo || FALLBACK_IMG) + '" onerror="this.src=\'' + FALLBACK_IMG + '\'">' +
+        div.innerHTML = '<img class="ep-thumb" src="' + (ep.logo || FALLBACK_IMG) + '" onerror="this.src=FALLBACK_IMG">' +
           '<div class="ep-details"><div class="ep-num">Episódio ' + ep.ep + '</div><div class="ep-title">' + ep.title + '</div></div>' +
           '<span style="color:var(--primary);font-size:18px;">▶</span>';
         list.appendChild(div);
@@ -407,11 +503,11 @@
     function fecharDetalhes() { document.getElementById('detailsModal').classList.remove('open'); }
     function iniciarReproducao(tipo, lista, index, serieNome, temp) {
       sessaoAtual = { tipo: tipo, lista: lista, index: index, serieNome: serieNome || '', temp: temp || 1 };
-      const item = lista[index];
+      var item = lista[index];
       if (!item) return;
 
-      const overlay = document.getElementById('playerOverlay');
-      const video = document.getElementById('videoPlayer');
+      var overlay = document.getElementById('playerOverlay');
+      var video = document.getElementById('videoPlayer');
       overlay.classList.add('open');
       document.getElementById('pTitle').innerText = item.title || item.nome;
       document.getElementById('pSub').innerText = tipo === 'series' ? (sessaoAtual.serieNome + ' • T' + sessaoAtual.temp + ' E' + item.ep) : (item.cat || 'Ao Vivo');
@@ -426,8 +522,8 @@
       document.getElementById('player-alert').style.display = (window.location.protocol === 'https:' && item.url.startsWith('http://')) ? 'block' : 'none';
 
       if (hls) { hls.destroy(); hls = null; }
-      const url = item.url.trim();
-      const ehStream = url.includes('.m3u8') || !url.match(/\.(mp4|mkv|avi)$/i);
+      var url = item.url.trim();
+      var ehStream = url.includes('.m3u8') || !url.match(/\.(mp4|mkv|avi)$/i);
 
       if (ehStream && typeof Hls !== 'undefined' && Hls.isSupported()) {
         hls = new Hls({ enableWorker: true });
@@ -456,17 +552,17 @@
     }
 
     function pularTempo(seg) {
-      const v = document.getElementById('videoPlayer');
+      var v = document.getElementById('videoPlayer');
       if (v.duration) v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + seg));
     }
 
     function toggleDrawer() { document.getElementById('playerDrawer').classList.toggle('open'); }
 
     function preencherDrawerEpisodios() {
-      const box = document.getElementById('drawerEpList');
+      var box = document.getElementById('drawerEpList');
       box.innerHTML = '';
       sessaoAtual.lista.forEach(function(ep, idx) {
-        const btn = document.createElement('div');
+        var btn = document.createElement('div');
         btn.style.cssText = 'padding:10px;border-radius:6px;background:' + (idx === sessaoAtual.index ? 'var(--primary)' : '#1e212a') + ';color:' + (idx === sessaoAtual.index ? '#000' : '#fff') + ';font-size:12px;font-weight:bold;cursor:pointer;';
         btn.innerText = 'E' + ep.ep + ' - ' + ep.title;
         btn.onclick = function() { toggleDrawer(); iniciarReproducao('series', sessaoAtual.lista, idx, sessaoAtual.serieNome, sessaoAtual.temp); };
@@ -475,7 +571,7 @@
     }
 
     function fecharPlayer() {
-      const v = document.getElementById('videoPlayer');
+      var v = document.getElementById('videoPlayer');
       if (hls) { hls.destroy(); hls = null; }
       v.pause(); v.src = '';
       document.getElementById('playerDrawer').classList.remove('open');
@@ -483,8 +579,8 @@
     }
 
     function salvarHistorico(item, tipo, serieNome) {
-      let hist = JSON.parse(localStorage.getItem('iptv_hist') || '[]');
-      const titulo = tipo === 'series' ? (serieNome + ' (E' + item.ep + ')') : (item.title || item.nome);
+      var hist = JSON.parse(localStorage.getItem('iptv_hist') || '[]');
+      var titulo = tipo === 'series' ? (serieNome + ' (E' + item.ep + ')') : (item.title || item.nome);
       hist = hist.filter(function(h) { return h.titulo !== titulo; });
       hist.unshift({ titulo: titulo, logo: item.logo, url: item.url, cat: item.cat || serieNome });
       localStorage.setItem('iptv_hist', JSON.stringify(hist.slice(0, 12)));
@@ -492,18 +588,17 @@
     }
 
     function renderizarHistorico() {
-      const hist = JSON.parse(localStorage.getItem('iptv_hist') || '[]');
-      const sec = document.getElementById('sec-continue');
-      const row = document.getElementById('row-continue');
+      var hist = JSON.parse(localStorage.getItem('iptv_hist') || '[]');
+      var sec = document.getElementById('sec-continue');
+      var row = document.getElementById('row-continue');
       if (hist.length === 0) { sec.style.display = 'none'; return; }
       sec.style.display = 'block';
       row.innerHTML = '';
       hist.forEach(function(h) {
-        const card = document.createElement('div');
+        var card = document.createElement('div');
         card.className = 'h-card';
         card.onclick = function() { iniciarReproducao('movie', [{ nome: h.titulo, url: h.url, cat: h.cat }], 0); };
-        card.innerHTML = '<img src="' + (h.logo || FALLBACK_IMG) + '" onerror="this.src=\'' + FALLBACK_IMG + '\'">' +
-          '<div class="h-card-title">' + h.titulo + '</div>';
+        card.innerHTML = '<img src="' + (h.logo || FALLBACK_IMG) + '" onerror="this.src=FALLBACK_IMG"><div class="h-card-title">' + h.titulo + '</div>';
         row.appendChild(card);
       });
     }
