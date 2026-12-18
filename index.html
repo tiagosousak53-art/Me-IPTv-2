@@ -39,11 +39,11 @@ input{width:100%;padding:9px 12px;border-radius:6px;border:1px solid #333;backgr
     <button id="tab-file" class="tab-btn" onclick="sw('file')">Arquivo</button>
   </div>
   <div id="panel-m3u" class="panel active">
-    <input type="url" id="m3u-url" placeholder="Cole seu link M3U aqui (http://...)">
+    <input type="url" id="m3u-url" placeholder="Cole seu link M3U aqui">
     <button class="btn-load" onclick="loadM3U()">Carregar Lista M3U</button>
   </div>
   <div id="panel-xtream" class="panel">
-    <input type="url" id="xt-host" placeholder="URL do Servidor (http://...)">
+    <input type="url" id="xt-host" placeholder="URL do Servidor">
     <input type="text" id="xt-user" placeholder="Usuário">
     <input type="password" id="xt-pass" placeholder="Senha">
     <button class="btn-load" onclick="loadXt()">Entrar com Xtream</button>
@@ -68,7 +68,7 @@ let all=[],cat='all';
 window.onload=()=>{const s=localStorage.getItem('iptv_m3u');if(s)document.getElementById('m3u-url').value=s};
 function sw(t){['m3u','xtream','file'].forEach(x=>{document.getElementById('tab-'+x).classList.remove('active');document.getElementById('panel-'+x).classList.remove('active')});document.getElementById('tab-'+t).classList.add('active');document.getElementById('panel-'+t).classList.add('active')}
 function loadXt(){let h=document.getElementById('xt-host').value.trim().replace(/\/$/,''),u=document.getElementById('xt-user').value.trim(),p=document.getElementById('xt-pass').value.trim();if(!h||!u||!p)return alert('Preencha tudo');document.getElementById('m3u-url').value=h+'/get.php?username='+encodeURIComponent(u)+'&password='+encodeURIComponent(p)+'&type=m3u_plus&output=m3u8';loadM3U()}
-async function loadM3U(){const u=document.getElementById('m3u-url').value.trim();if(!u)return alert('Cole o link');st.style.display='block';st.innerText='Carregando...';localStorage.setItem('iptv_m3u',u);const list=[u,'https://allorigins.win];for(let t of list){try{const r=await fetch(t);if(!r.ok)continue;const tx=await r.text();if(tx.includes('#EXTINF')||tx.includes('#EXTM3U')){parse(tx);return}}catch(e){}}st.innerText='Erro ao baixar. Tente pela aba Arquivo.'}
+async function loadM3U(){const u=document.getElementById('m3u-url').value.trim();if(!u)return alert('Cole o link');st.style.display='block';st.innerText='Carregando...';localStorage.setItem('iptv_m3u',u);try{const r=await fetch(u);if(!r.ok)throw 1;const tx=await r.text();if(tx.includes('#EXTINF')||tx.includes('#EXTM3U')){parse(tx);return}}catch(e){}st.innerText='Bloqueado pelo navegador. Baixe o arquivo .m3u e abra na aba Arquivo.'}
 function loadFile(e){const f=e.target.files[0];if(!f)return;st.style.display='block';st.innerText='Lendo...';const r=new FileReader();r.onload=ev=>parse(ev.target.result);r.readAsText(f)}
 function parse(d){all=[];let c={};for(let l of d.split('\n')){l=l.trim();if(l.startsWith('#EXTINF:')){const lg=l.match(/tvg-logo="([^"]*)"/),gp=l.match(/group-title="([^"]*)"/),pt=l.split(',');c={n:pt[pt.length-1].trim()||'Canal',l:lg?lg[1]:'',g:gp?gp[1]:''}}else if(l.startsWith('http')){c.u=l;const tx=(c.g+' '+c.n).toLowerCase();c.t=(l.includes('/series/')||tx.includes('série')||tx.includes('serie')||/s\d+e\d+/i.test(c.n))?'series':(l.includes('/movie/')||tx.includes('filme')||tx.includes('vod')||/\.(mp4|mkv|avi)$/i.test(l))?'movie':'live';all.push(c);c={}}}if(!all.length){st.innerText='Lista vazia';return}st.innerText=all.length+' itens!';fa.style.display='flex';setCat('all')}
 function setCat(c){cat=c;['all','live','movie','series'].forEach(x=>document.getElementById('cat-'+x).classList.remove('active'));document.getElementById('cat-'+c).classList.add('active');filter()}
